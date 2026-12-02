@@ -163,4 +163,4 @@ When choosing among improvements, prefer:
 4. Education and other resume sections **only when backed by verified profile fields**.
 5. Carefully tested adapters for a small number of commonly encountered ATS platforms.
 
-**Success criterion:** the extension saves the user typing while preserving factual accuracy, privacy, login session, existing input, and complete human con
+**Success criterion:** the extension saves the user typing while preserving factual accuracy, privacy, login session, existing input, and complete human control over application submission.
