@@ -49,25 +49,40 @@ function draw() {
 }
 function normalize(profile, {allowInvalidDates = false} = {}) {
   if(!profile||typeof profile!=='object'||!Array.isArray(profile.experience)) throw new Error('Profile must have an experience array.');
+  const text = (value, label) => {
+    if (value == null) return '';
+    if (typeof value !== 'string') throw new Error(`${label} must be text.`);
+    return value.trim();
+  };
+  if (profile.contact != null && (typeof profile.contact !== 'object' || Array.isArray(profile.contact))) {
+    throw new Error('Contact must be an object.');
+  }
   const work = profile.experience.map((job,i)=>{
-    if(!job||typeof job!=='object') throw new Error(`Experience ${i+1} is invalid`);
+    if (!job || typeof job !== 'object' || Array.isArray(job)) throw new Error(`Experience ${i+1} is invalid.`);
+    const label = `Experience ${i+1}`;
     const current = currentPosition(job.current);
-    if (job.current != null && current === null) throw new Error(`Experience ${i+1}: current must be true or false.`);
-    const clean={company:String(job.company||'').trim(),title:String(job.title||'').trim(),start_date:String(job.start_date||'').trim(),end_date:String(job.end_date||'').trim(),current:current ?? false};
-    const description = typeof job.description === 'string' ? job.description.replace(/\s+/g, ' ').trim() : '';
+    if (job.current != null && current === null) throw new Error(`${label}: current must be true or false.`);
+    const clean = {
+      company: text(job.company, `${label}: company`),
+      title: text(job.title, `${label}: title`),
+      start_date: text(job.start_date, `${label}: start date`),
+      end_date: current ? '' : text(job.end_date, `${label}: end date`),
+      current: current ?? false
+    };
+    const description = text(job.description, `${label}: description`).replace(/\s+/g, ' ');
     if (description) clean.description = description;
-    if(clean.current) clean.end_date='';
     if (!allowInvalidDates) {
-      for (const [field, label] of [['start_date', 'start date'], ['end_date', 'end date']]) {
-        if (clean[field] && !isCalendarDate(clean[field])) throw new Error(`Experience ${i+1}: enter a valid ${label} in YYYY-MM-DD format.`);
+      for (const [field, fieldLabel] of [['start_date', 'start date'], ['end_date', 'end date']]) {
+        if (clean[field] && !isCalendarDate(clean[field])) throw new Error(`${label}: enter a valid ${fieldLabel} in YYYY-MM-DD format.`);
       }
       if (clean.start_date && clean.end_date && clean.end_date < clean.start_date) {
-        throw new Error(`Experience ${i+1}: the end date must be on or after the start date.`);
+        throw new Error(`${label}: the end date must be on or after the start date.`);
       }
     }
     return clean;
   });
-  const contact={};for(const [key] of CONTACT) contact[key]=String(profile.contact?.[key]||'').trim();
+  const contact = {};
+  for (const [key, label] of CONTACT) contact[key] = text(profile.contact?.[key], label);
   return {contact,experience:work};
 }
 function setBusy(busy) {

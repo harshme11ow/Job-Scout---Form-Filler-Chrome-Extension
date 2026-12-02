@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Synthetic repeatable work experience form</title>
+<form id="application">
+  <label>First Name <input id="first"></label>
+  <section>
+    <h2>Education</h2>
+    <button id="education-add" type="button">Add Field</button>
+  </section>
+  <details id="work-history">
+    <summary>Work Experience</summary>
+    <section id="work-area" aria-labelledby="work-heading">
+      <h2 id="work-heading">Work Experience</h2>
+      <div id="work-rows"></div>
+      <button id="work-add" type="button">Add Field</button>
+      <button id="unsafe-add" type="submit">Add Work Experience</button>
+      <button id="next" type="button" aria-label="Add Work Experience">Save and Continue</button>
+    </section>
+  </details>
+  <button id="submit" type="submit">Submit Application</button>
+</form>
+<dialog id="work-dialog">Complete this editor manually.</dialog>
+<template id="row-template">
+  <details>
+    <summary></summary>
+    <label>Company <input class="company"></label>
+    <label>Position Title <input class="title"></label>
+    <label>Start Date <input class="start" type="date"></label>
+    <label>End Date <input class="end" type="date"></label>
+    <label>Work Experience Details <textarea class="description"></textarea></label>
+  </details>
+</template>
+<script>
+  const form = document.getElementById('application');
+  const rows = document.getElementById('work-rows');
+  const add = document.getElementById('work-add');
+  const template = document.getElementById('row-template');
+  window.submits = 0;
+  window.workClicks = 0;
+  window.otherClicks = 0;
+  window.addBehavior = 'insert';
+  window.rowLimit = Infinity;
+  window.reenableDelay = 0;
+
+  function createWorkRow() {
+    const entry = template.content.firstElementChild.cloneNode(true);
+    entry.querySelector('summary').textContent = `Work Experience ${rows.children.length + 1}`;
+    rows.append(entry);
+    return entry;
+  }
+
+  const initial = createWorkRow();
+  initial.querySelector('.company').value = 'Example University';
+  initial.querySelector('.title').value = 'Undergraduate Researcher';
+  initial.querySelector('summary').textContent = 'Undergraduate Researcher at Example University';
+  form.addEventListener('submit', event => { event.preventDefault(); window.submits++; });
+  for (const id of ['education-add', 'unsafe-add', 'next']) {
+    document.getElementById(id).addEventListener('click', () => window.otherClicks++);
+  }
+  add.addEventListener('click', () => {
+    window.workClicks++;
+    if (window.addBehavior === 'noop') return;
+    if (window.addBehavior === 'dialog') {
+      document.getElementById('work-dialog').showModal();
+      return;
+    }
+    if (window.addBehavior === 'submit') {
+      form.requestSubmit();
+      return;
+    }
+    if (window.reenableDelay) add.disabled = true;
+    setTimeout(() => {
+      createWorkRow();
+      if (rows.children.length >= window.rowLimit) {
+        add.disabled = true;
+      } else if (window.reenableDelay) {
+        setTimeout(() => { add.disabled = false; }, window.reenableDelay);
+      }
+    }, 110);
+  });
+</script>
+</html>

@@ -20,8 +20,9 @@ The MVP has **no bundler, framework, backend, or runtime third-party dependencie
 | File | Responsibility |
 | --- | --- |
 | `manifest.json` | MV3 manifest: `activeTab`, `scripting`, and `storage` permissions; action popup and options page. |
-| `popup.html`, `popup.js` | Toolbar UI. On a user click, retrieve `profile` from `chrome.storage.local`, inject `fill.js` in the active tab, send `INSPECT` or `FILL` message, show a concise outcome. |
+| `popup.html`, `popup.js` | Toolbar UI. On a user click, inject the filler into the active tab, target that document, and show the outcome. Only `FILL` retrieves and sends the stored profile. |
 | `options.html`, `options.js` | Profile editor, validation/normalization, local save, and JSON import/export. |
+| `profile-values.js` | Calendar date and current-position validation shared by the editor and filler. |
 | `fill.js` | Active-page DOM discovery; label extraction, field classification, safe assignment, repeated experience-row matching, and per-field outcomes. |
 | `profile.example.json` | Canonical example of the supported import/export shape. |
 | `tests/fixture.html` | Synthetic application form; **not** a genuine Workday/Greenhouse/Lever site. |
@@ -35,10 +36,11 @@ The MVP has **no bundler, framework, backend, or runtime third-party dependencie
 3. `fill.js` registers its message listener once per page using the `globalThis.__jobScoutFormFillerV1` guard. Preserve idempotency across multiple popup clicks and avoid duplicate listeners.
 4. `readFields()` currently searches the **main document** for `input`, `textarea`, `select`, and `[role="combobox"]`; it skips hidden, disabled, file, password, and submit-related controls. **Iframes, shadow DOM, and complex custom widgets are not supported in the MVP.**
 5. Field detection relies on associated HTML labels, accessible names, nearby text, placeholder, and name/ID fallbacks. `classify()` recognizes a narrow allowlist; unrecognized labels must remain untouched.
-6. Repeated work-experience rows are identified from company fields, segmented by the next company field, and mapped to distinct entries in `profile.experience`. Existing company/title values are used to identify a row. Ambiguous rows should be skipped, **not guessed**.
+6. Repeated work-experience rows are scoped by the company field, the next company field, the owning form, and any enclosing section or group. A unique position title field is required. Existing company/title values identify matching profile entries. Ambiguous rows must be skipped.
 7. The filler uses native element value setters plus bubbling `input`/`change` events, so React-style form handlers often notice changes. This is not universal support for every framework.
-8. Date values are stored in ISO `YYYY-MM-DD` and formatted for visible fields where possible. The current implementation accepts syntactically formatted dates; **do not assume it verifies actual calendar validity or the truth of a date**.
-9. The current implementation may change a recognized *native* Yes/No current-position select or checkbox to match the verified profile, even if it has a default value. Other nonempty text is left untouched. Any enhancement must preserve user-entered values and explicitly handle conflicts.
+8. Date values are stored in ISO `YYYY-MM-DD`, validated for calendar and range consistency, and formatted for compatible controls. This validation cannot establish the truth of a date.
+9. A recognized native current-position select or checkbox can be filled from its default state. Preserve detectable user choices and report conflicts. Use native setters and events without clicking the control.
+10. `FILL` can open recognized work-experience panels and click a supported, local Add button one row at a time. Wait for work fields or an Add control after opening a panel, and confirm another editable row after each Add. Report any failure in the popup. `INSPECT` remains read-only.
 
 ## 3. Profile data contract
 
@@ -95,7 +97,7 @@ The user's real profile, resume, application answers, and generated files contai
 - Keep `FILL` repeatable: running it twice with the same profile and unchanged form should produce no additional changes the second time.
 - For modern framework-controlled forms, use native setters and appropriate bubbling events; verify behavior with realistic fixture cases.
 - Never trigger form submission through `.submit()`, `.requestSubmit()`, Enter key dispatch, or button-click simulation.
-- Do not add automatic row-creation/click flows without an explicit user request and targeted regression tests; the MVP instructs the user to add missing experience rows manually.
+- Only click recognized local work-experience disclosure and Add buttons during the requested `FILL` action. Keep other actions manual, and cover any new row-creation pattern with a targeted no-submission test.
 - Keep failure handling visible and actionable: if a field is unsupported or rejected, explain the manual step rather than silently assuming success.
 - Preserve the user's current browser UI, navigation state, existing application answers, and installed extension settings.
 
@@ -118,6 +120,7 @@ From the repository root in VS Code:
 ```powershell
 node --check .\popup.js
 node --check .\options.js
+node --check .\profile-values.js
 node --check .\fill.js
 py -3 -m pip install playwright
 py -3 -m playwright install chromium
@@ -160,4 +163,4 @@ When choosing among improvements, prefer:
 4. Education and other resume sections **only when backed by verified profile fields**.
 5. Carefully tested adapters for a small number of commonly encountered ATS platforms.
 
-**Success criterion:** the extension saves the user typing while preserving factual accuracy, privacy, login session, existing input, and complete human control over application submission.
+**Success criterion:** the extension saves the user typing while preserving factual accuracy, privacy, login session, existing input, and complete human con

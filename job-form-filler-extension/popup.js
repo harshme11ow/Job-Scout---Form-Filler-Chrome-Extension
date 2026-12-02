@@ -23,6 +23,7 @@ async function run(type) {
         return;
       }
       message.profile = profile;
+      report('Opening work sections, adding missing rows, and filling visible fields…');
     }
     const answer = await sendToTab(tab.id, message);
     if (!answer) throw new Error('The page did not respond. If it navigated, open the application form and try again.');
@@ -30,7 +31,9 @@ async function run(type) {
     if (type === 'INSPECT') {
       report(`Detected ${answer.fields.length} visible controls.\n${answer.fields.map(x => `• ${x.kind}: ${x.label}`).join('\n')}`);
     } else {
-      report(`Filled: ${answer.filled}\nAlready filled / unchanged: ${answer.unchanged}\nUnmatched or unsupported: ${answer.skipped}\n\n${answer.details.join('\n')}\n\nReview everything before submitting.`);
+      const work = answer.workExperiencesRequested
+        ? `Work experiences matched: ${answer.workExperiencesMatched} of ${answer.workExperiencesRequested}\nRows added: ${answer.workRowsAdded}\nWork panels opened: ${answer.workSectionsOpened}\n\n` : '';
+      report(`${work}Fields filled: ${answer.filled}\nAlready filled / unchanged: ${answer.unchanged}\nUnmatched or unsupported: ${answer.skipped}\n\n${answer.details.join('\n')}\n\nReview everything before submitting.`);
     }
   } catch (e) {
     report(`Cannot ${type === 'INSPECT' ? 'inspect' : 'fill'} this tab: ${e.message}\nOpen a normal job application page and try again.`);
