@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Synthetic profile form</title>
+<form id="profile-form">
+  <label>Mobile Phone Number <input id="phone" type="tel"></label>
+  <div id="work-area">
+    <div role="heading" aria-level="2">Work Experience</div>
+    <div id="work-rows">
+      <fieldset>
+        <label>Company <input value="Example University"></label>
+        <label>Position Title <input value="Undergraduate Researcher"></label>
+        <span id="current-label">Is current position?</span>
+        <button id="current" type="button" aria-haspopup="listbox" aria-labelledby="current-label">Yes</button>
+        <label>Start Date <input placeholder="MM/DD/YY" value="09/01/24"></label>
+      </fieldset>
+      <fieldset>
+        <label>Company <input id="existing-company" value="Different Company"></label>
+        <label>Position Title <input id="existing-title" value="Other Role"></label>
+      </fieldset>
+    </div>
+    <button id="work-add" type="button">Add More Work Experiences</button>
+  </div>
+  <button type="submit">Save Profile</button>
+</form>
+<template id="row-template">
+  <fieldset>
+    <label>Company <input class="company"></label>
+    <label>Position Title <input class="title"></label>
+  </fieldset>
+</template>
+<script>
+  window.submits = 0;
+  window.addClicks = 0;
+  window.statusClicks = 0;
+  document.getElementById('profile-form').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submits++;
+  });
+  document.getElementById('current').addEventListener('click', () => window.statusClicks++);
+  document.getElementById('work-add').addEventListener('click', () => {
+    window.addClicks++;
+    document.getElementById('work-rows').append(document.getElementById('row-template').content.cloneNode(true));
+  });
+</script>
+</html>

@@ -15,20 +15,22 @@ This is an **independent, deliberately small browser extension** for filling fie
 
 ### What it fills
 
-- Common contact details: first name, last name, email, phone, city, LinkedIn and website when labeled on the page.
-- **Repeated Work Experience rows:** Company, Position Title, Current Position (native yes/no dropdown or checkbox), Start Date, End Date, and an optional work experience description.
+- Common contact details: first name, last name, email, phone (including **Mobile Phone Number**), city, LinkedIn and website when labeled on the page. When a form has both **Legal First Name** and **Preferred First Name**, the saved first name goes in **Legal First Name**.
+- **Repeated Work Experience rows:** Company, Position Title, Current Position (including **Present Employer**), Start Date, End Date, and an optional work experience description. In a labeled **Previous Employment** section, the filler can also recognize those fields when the status and dates precede the company and title inside a row.
 - **Fill visible fields** opens recognized Work Experience disclosures and uses a supported Add control to create as many rows as the profile needs. The popup reports how many roles matched, how many rows were added, and any problems it encountered.
 - Add a verified description as one paragraph under each role in **Edit my profile**, or import it as `experience[].description`. Profiles created before descriptions were supported can still be imported.
 - Description filling supports native text controls labeled **Work Experience Details** or **Work Experience Description**. It also recognizes labels such as **Description**, **Job Description**, and **Responsibilities** within a work row. The company and title must match the profile. Review descriptions manually when a field is ambiguous, uses a custom editor, or has a shorter character limit.
 - Validates calendar dates and date ranges. Supports native date and month inputs, plus common text formats such as `MM/DD/YYYY`, `MM/DD/YY`, and `MM/YYYY`.
 - Recognizes labels, `aria-label`, `aria-labelledby`, placeholders, and common nested label markup.
-- Leaves existing nonempty text and detectable user selections untouched. It fills a work row only after confirming its company and position title, and skips duplicate fields it cannot distinguish. Native current-position controls can be filled from their default state.
+- By default, conflicting text values and detectable user selections are preserved. To correct résumé-parser output, select **Replace existing values with my saved profile** before clicking **Fill visible fields**. This applies to that run and reports each replacement separately. The filler checks the company and title before replacing work details. Correct ambiguous company or title entries on the page before running Fill again.
+- Education, address, business type, and any fields without a verified saved value require manual review.
 - Emits native input and change events so many React forms register edits.
 
 ### Known limitations
 
 - **Screenshot alone cannot reveal a website's DOM**. Some form labels may not be recognized, even if they look obvious visually.
-- Automatic row creation supports native Add buttons. Generic labels such as **Add Field**, **Add Experience**, and **Add Another** require a clearly labeled Work Experience or Employment History section. If the site limits rows, opens a dialog, requires saving each entry, or has an unsupported Add control, complete the remaining rows manually and click Fill again.
+- Automatic row creation supports native Add buttons. Generic labels such as **Add Field**, **Add Experience**, and **Add Another** require a labeled Work Experience or Employment History section. The popup distinguishes disabled Add controls, controls that need manual use, and cases with no recognized visible Add control.
+- If any work experience entries need review, find their reported numbers in **Edit my profile**. Compare the company and title against existing rows before adding blank rows for missing roles. After manually adding rows, click **Fill visible fields** again. Choose current-position values yourself when the site uses a custom dropdown.
 - The extension scans only the main document of the active tab, not embedded iframes or shadow roots.
 - Older saved dates with errors are shown in the editor for correction. Filling skips invalid values and shows the reason.
 - The profile is stored in `chrome.storage.local` on **that device/browser only**; use Export/Import JSON to copy it to a second browser. This is **not connected to the Raspberry Pi** or Job Scout database.

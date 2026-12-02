@@ -56,8 +56,9 @@ class BrowserFixtureTest(unittest.TestCase):
  def tearDown(self):
     self.assertEqual(self.navigations,[])
     self.assertEqual(self.page.evaluate('window.submits'),0)
- def fill(self,profile=PROFILE):
-    return self.page.evaluate('''profile => new Promise(resolve => window.extensionCallbacks[0]({type:'FILL',profile},null,resolve))''',profile)
+ def fill(self,profile=PROFILE,overwrite=False):
+    return self.page.evaluate('''message => new Promise(resolve => window.extensionCallbacks[0](message,null,resolve))''',
+                              {'type':'FILL','profile':profile,'overwrite':overwrite})
  def test_values_are_filled_correctly_no_submit(self):
     result=self.fill()
     self.assertGreaterEqual(result['filled'],5)
@@ -113,7 +114,7 @@ class BrowserFixtureTest(unittest.TestCase):
     result=self.fill({**PROFILE,'experience':[PROFILE['experience'][0],second_role]})
     self.assertEqual(self.page.locator('#description-1').input_value(),'')
     self.assertEqual(self.page.locator('#company-2').input_value(),'')
-    self.assertIn('Experience row 1: could not safely match to a profile entry; skipped',result['details'])
+    self.assertIn('Experience row 1: could not safely match to a profile entry (existing company or title matches multiple saved entries)',result['details'])
 
  def test_ambiguous_or_unsupported_description_fields_are_skipped(self):
     self.page.locator('#work-1').evaluate('row => row.insertAdjacentHTML("beforeend", `<label>Responsibilities<textarea id="duplicate"></textarea></label>`)')
@@ -299,8 +300,8 @@ class BrowserFixtureTest(unittest.TestCase):
     result=self.fill({**PROFILE,'experience':[*PROFILE['experience'],third]})
     self.assertEqual(result['workExperiencesMatched'],2)
     self.assertEqual(result['workRowsAdded'],1)
-    self.assertIn('No enabled, supported Add control was found for the remaining work experiences.',result['details'])
-    self.assertTrue(any('1 profile work experience entry needs manual review' in line for line in result['details']))
+    self.assertIn('A work experience Add control is disabled. Check the site for required fields or a row limit.',result['details'])
+    self.assertTrue(any(line.startswith('Saved experience numbers needing review: 3.') for line in result['details']))
     self.assertEqual(self.page.evaluate('[window.workClicks, window.otherClicks]'),[1,0])
 
  def test_add_failure_does_not_retry_or_click_other_buttons(self):
@@ -335,6 +336,78 @@ class BrowserFixtureTest(unittest.TestCase):
     result=self.fill()
     self.assertEqual(result['workExperiencesMatched'],1)
     self.assertIn('Multiple work experience Add controls matched. Choose the correct one manually.',result['details'])
+
+ def test_profile_page_adds_a_row_and_preserves_existing_profile_values(self):
+    self.open_fixture('profile_work_fixture.html')
+    profile={**PROFILE,'contact':{'phone':'2025550100'}}
+    result=self.fill(profile)
+    self.assertEqual(result['workExperiencesMatched'],2)
+    self.assertEqual(result['workRowsAdded'],1)
+    self.assertEqual(self.page.locator('#phone').input_value(),'2025550100')
+    self.assertEqual(self.page.locator('#existing-company').input_value(),'Different Company')
+    self.assertEqual(self.page.locator('#existing-title').input_value(),'Other Role')
+    self.assertEqual(self.page.locator('.company').input_value(),PROFILE['experience'][1]['company'])
+    self.assertIn('Experience 1 · current position: unsupported Yes/No control (manual)',result['details'])
+    self.assertIn('Experience row 2: could not safely match to a profile entry (existing company or title differs from the saved profile)',result['details'])
+    self.assertEqual(self.fill(profile)['filled'],0)
+    self.assertEqual(self.page.evaluate('window.addClicks'),1)
+    self.assertEqual(self.page.evaluate('window.statusClicks'),0)
+
+ def test_profile_page_reports_link_add_for_manual_use(self):
+    self.open_fixture('profile_work_fixture.html')
+    self.page.locator('#work-add').evaluate('button => button.outerHTML = `<a href="#new-row">Add More Work Experiences</a>`')
+    result=self.fill()
+    self.assertEqual(result['workRowsAdded'],0)
+    self.assertIn('A work experience Add control needs manual use. If it opens a blank row, run Fill again.',result['details'])
+    self.assertTrue(any(line.startswith('Saved experience numbers needing review: 2.') for line in result['details']))
+
+ def test_profile_page_reports_when_there_is_no_visible_add(self):
+    self.open_fixture('profile_work_fixture.html')
+    self.page.locator('#work-add').evaluate('button => button.hidden = true')
+    result=self.fill()
+    self.assertEqual(result['workRowsAdded'],0)
+    self.assertEqual(self.page.evaluate('window.addClicks'),0)
+    self.assertIn('No recognized work experience Add control is visible. Check below the work rows for a manual Add option.',result['details'])
+
+ def test_previous_employment_adds_five_rows_and_pairs_dates_before_company(self):
+    self.open_fixture('previous_employment_fixture.html')
+    result=self.fill(SEVEN_ROLE_PROFILE)
+    self.assertEqual(result['workExperiencesMatched'],7)
+    self.assertEqual(result['workRowsAdded'],5)
+    self.assertEqual(result['replaced'],0)
+    self.assertEqual(self.page.locator('.start').nth(0).input_value(),'09/02/2024')
+    self.assertEqual(self.page.locator('.start').nth(1).input_value(),'09/01/2023')
+    self.assertEqual(self.page.evaluate('[window.workClicks, window.educationClicks]'),[5,0])
+    self.assertEqual(self.fill(SEVEN_ROLE_PROFILE)['workRowsAdded'],0)
+
+ def test_overwrite_repairs_matched_rows_and_updates_only_supported_contact_fields(self):
+    self.open_fixture('previous_employment_fixture.html')
+    profile={**PROFILE,'contact':{'first_name':'Ada','last_name':'Example','city':'Verified City'}}
+    result=self.fill(profile,overwrite=True)
+    self.assertEqual(result['workExperiencesMatched'],2)
+    self.assertEqual(result['replaced'],7)
+    self.assertEqual(self.page.locator('.present').nth(0).input_value(),'No')
+    self.assertEqual(self.page.locator('.start').nth(0).input_value(),'09/01/2024')
+    self.assertEqual(self.page.locator('.end').nth(0).input_value(),'05/18/2025')
+    self.assertEqual(self.page.locator('.description').nth(0).input_value(),PROFILE['experience'][0]['description'])
+    self.assertEqual(self.page.locator('.present').nth(1).input_value(),'Yes')
+    for selector,value in {'#legal-first':'Ada','#legal-last':'Example','#city':'Verified City',
+                           '#preferred-first':'Preferred','#address':'Existing Address',
+                           '#education-start':'08/12/2024','#education-end':'05/05/2028'}.items():
+      self.assertEqual(self.page.locator(selector).input_value(),value)
+    self.assertEqual(self.page.locator('.industry').nth(0).input_value(),'Imported Industry')
+    self.assertEqual(self.fill(profile,overwrite=True)['replaced'],0)
+
+ def test_overwrite_keeps_unmatched_work_rows_for_manual_review(self):
+    self.open_fixture('previous_employment_fixture.html')
+    self.page.locator('#employment-add').evaluate('button => button.disabled = true')
+    self.page.locator('.company').nth(0).fill('Unmatched Employer')
+    result=self.fill(overwrite=True)
+    self.assertEqual(result['workExperiencesMatched'],1)
+    self.assertEqual(self.page.locator('.company').nth(0).input_value(),'Unmatched Employer')
+    self.assertEqual(self.page.locator('.start').nth(0).input_value(),'09/02/2024')
+    self.assertEqual(self.page.locator('.present').nth(0).input_value(),'Yes')
+    self.assertIn('Experience row 1: could not safely match to a profile entry (existing company or title differs from the saved profile)',result['details'])
     self.assertEqual(self.page.evaluate('[window.workClicks, window.otherClicks]'),[0,0])
 
  def open_options(self, setup, profile=None):
@@ -423,8 +496,32 @@ class BrowserFixtureTest(unittest.TestCase):
       };
     }''')
     popup.add_script_tag(path=str(ROOT/'popup.js'))
+    popup.locator('#overwrite').check()
     popup.locator('#inspect').click()
     popup.wait_for_function('document.querySelector("#result").textContent.includes("Detected 0 visible controls")')
     self.assertEqual(popup.evaluate('window.calls'),[['profile-values.js','fill.js'],[12,{'type':'INSPECT'},{'documentId':'test-document'}]])
+
+ def test_popup_overwrite_applies_to_one_fill(self):
+    popup=self.context.new_page()
+    popup.set_content((ROOT/'popup.html').read_text(encoding='utf-8'))
+    popup.evaluate('''profile => {
+      window.messages = [];
+      window.chrome = {
+        storage: {local: {get: async () => ({profile})}},
+        scripting: {executeScript: async () => [{documentId:'test-document'}]},
+        tabs: {query: async () => [{id:12}], sendMessage: async (tab, message) => {
+          window.messages.push(message);
+          return {filled:0,replaced:1,unchanged:0,skipped:0,details:[]};
+        }}
+      };
+    }''',PROFILE)
+    popup.add_script_tag(path=str(ROOT/'popup.js'))
+    popup.locator('#overwrite').check()
+    popup.locator('#fill').click()
+    popup.wait_for_function('document.querySelector("#result").textContent.includes("Existing fields replaced: 1")')
+    self.assertFalse(popup.locator('#overwrite').is_checked())
+    popup.locator('#fill').click()
+    popup.wait_for_function('window.messages.length === 2')
+    self.assertEqual(popup.evaluate('window.messages.map(message => message.overwrite ?? false)'),[True,False])
 
 if __name__ == '__main__': unittest.main(verbosity=2)

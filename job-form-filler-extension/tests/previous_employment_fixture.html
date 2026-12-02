@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Synthetic previous employment form</title>
+<form id="application">
+  <section>
+    <h2>Profile Information</h2>
+    <label>Legal First Name <input id="legal-first" value="Parsed"></label>
+    <label>Preferred First Name <input id="preferred-first" value="Preferred"></label>
+    <label>Legal Last Name <input id="legal-last" value="Candidate"></label>
+    <label>City <input id="city" value="Wrong City"></label>
+    <label>Address Line 1 <input id="address" value="Existing Address"></label>
+  </section>
+  <button type="button" aria-expanded="true" aria-controls="employment">Previous Employment</button>
+  <div id="employment">
+    <div id="employment-rows"></div>
+    <button id="employment-add" type="button">Add</button>
+  </div>
+  <button type="button" aria-expanded="true" aria-controls="education">Education</button>
+  <div id="education">
+    <label>Start Date <input id="education-start" value="08/12/2024"></label>
+    <label>End Date <input id="education-end" value="05/05/2028"></label>
+    <button id="education-add" type="button">Add</button>
+  </div>
+  <button type="submit">Save and Continue</button>
+</form>
+<template id="row-template">
+  <div class="employment-row">
+    <div>
+      <label>Present Employer
+        <select class="present"><option value="">Select</option><option>Yes</option><option>No</option></select>
+      </label>
+      <label>Start Date <input class="start" placeholder="MM/DD/YYYY"></label>
+      <label>End Date <input class="end" placeholder="MM/DD/YYYY"></label>
+    </div>
+    <div>
+      <label>Company Name <input class="company"></label>
+      <label>Title <input class="title"></label>
+      <label>Type of Business <input class="industry" value="Imported Industry"></label>
+      <label>Responsibilities <textarea class="description"></textarea></label>
+    </div>
+  </div>
+</template>
+<script>
+  const rows = document.getElementById('employment-rows');
+  const template = document.getElementById('row-template');
+  window.submits = 0;
+  window.educationClicks = 0;
+  window.workClicks = 0;
+  function addRow(company = '', title = '', present = '', start = '', end = '') {
+    const row = template.content.firstElementChild.cloneNode(true);
+    row.querySelector('.company').value = company;
+    row.querySelector('.title').value = title;
+    row.querySelector('.start').value = start;
+    row.querySelector('.description').value = company ? 'Parsed description.' : '';
+    const endField = row.querySelector('.end');
+    const status = row.querySelector('.present');
+    endField.value = end;
+    status.value = present;
+    const updateEnd = () => { endField.disabled = status.value === 'Yes'; };
+    status.addEventListener('change', updateEnd);
+    updateEnd();
+    rows.append(row);
+  }
+  addRow('Example University', 'Undergraduate Researcher', 'Yes', '09/02/2024');
+  addRow('Sample Foundation', 'Outreach Coordinator', 'Yes');
+  document.getElementById('employment-add').addEventListener('click', () => {
+    window.workClicks++;
+    addRow();
+  });
+  document.getElementById('education-add').addEventListener('click', () => window.educationClicks++);
+  document.getElementById('application').addEventListener('submit', event => {
+    event.preventDefault();
+    window.submits++;
+  });
+</script>
+</html>

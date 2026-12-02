@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "description": "Fill recognizable job application fields in your existing signed-in tab using your locally stored verified profile. Never submits applications.",
   "permissions": ["activeTab", "scripting", "storage"],
+  "icons": { "32": "icons/hr-32.png" },
   "action": {
+    "default_icon": { "32": "icons/hr-32.png" },
     "default_title": "Fill application fields",
     "default_popup": "popup.html"
   },

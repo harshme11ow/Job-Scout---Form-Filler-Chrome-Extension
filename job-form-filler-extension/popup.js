@@ -1,6 +1,7 @@
 const resultEl = document.getElementById('result');
 const fillButton = document.getElementById('fill');
 const inspectButton = document.getElementById('inspect');
+const overwriteInput = document.getElementById('overwrite');
 document.getElementById('profile').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 function report(text) { resultEl.textContent = text; }
@@ -10,7 +11,8 @@ async function sendToTab(tabId, message) {
   return chrome.tabs.sendMessage(tabId, message, {documentId: injection.documentId});
 }
 async function run(type) {
-  fillButton.disabled = inspectButton.disabled = true;
+  const overwrite = type === 'FILL' && overwriteInput.checked;
+  fillButton.disabled = inspectButton.disabled = overwriteInput.disabled = true;
   report('Checking current page…');
   try {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
@@ -23,6 +25,7 @@ async function run(type) {
         return;
       }
       message.profile = profile;
+      if (overwrite) message.overwrite = true;
       report('Opening work sections, adding missing rows, and filling visible fields…');
     }
     const answer = await sendToTab(tab.id, message);
@@ -33,12 +36,13 @@ async function run(type) {
     } else {
       const work = answer.workExperiencesRequested
         ? `Work experiences matched: ${answer.workExperiencesMatched} of ${answer.workExperiencesRequested}\nRows added: ${answer.workRowsAdded}\nWork panels opened: ${answer.workSectionsOpened}\n\n` : '';
-      report(`${work}Fields filled: ${answer.filled}\nAlready filled / unchanged: ${answer.unchanged}\nUnmatched or unsupported: ${answer.skipped}\n\n${answer.details.join('\n')}\n\nReview everything before submitting.`);
+      report(`${work}Fields filled: ${answer.filled}\nExisting fields replaced: ${answer.replaced ?? 0}\nAlready filled / unchanged: ${answer.unchanged}\nUnmatched or unsupported: ${answer.skipped}\n\n${answer.details.join('\n')}\n\nReview everything before submitting.`);
     }
   } catch (e) {
     report(`Cannot ${type === 'INSPECT' ? 'inspect' : 'fill'} this tab: ${e.message}\nOpen a normal job application page and try again.`);
   } finally {
-    fillButton.disabled = inspectButton.disabled = false;
+    if (type === 'FILL') overwriteInput.checked = false;
+    fillButton.disabled = inspectButton.disabled = overwriteInput.disabled = false;
   }
 }
 fillButton.addEventListener('click', () => run('FILL'));
