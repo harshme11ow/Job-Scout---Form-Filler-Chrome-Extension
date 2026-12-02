@@ -1,0 +1,42 @@
+const resultEl = document.getElementById('result');
+const fillButton = document.getElementById('fill');
+const inspectButton = document.getElementById('inspect');
+document.getElementById('profile').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+function report(text) { resultEl.textContent = text; }
+async function sendToTab(tabId, message) {
+  const [injection] = await chrome.scripting.executeScript({target: {tabId}, files: ['profile-values.js', 'fill.js']});
+  if (!injection?.documentId) throw new Error('The active page could not be identified. Update your browser and try again.');
+  return chrome.tabs.sendMessage(tabId, message, {documentId: injection.documentId});
+}
+async function run(type) {
+  fillButton.disabled = inspectButton.disabled = true;
+  report('Checking current page…');
+  try {
+    const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
+    if (tab?.id == null) throw new Error('No active browser tab.');
+    const message = {type};
+    if (type === 'FILL') {
+      const {profile} = await chrome.storage.local.get('profile');
+      if (!profile || !(profile.experience?.length || Object.values(profile.contact || {}).some(Boolean))) {
+        report('Profile is empty. Click “Edit my profile” first.');
+        return;
+      }
+      message.profile = profile;
+    }
+    const answer = await sendToTab(tab.id, message);
+    if (!answer) throw new Error('The page did not respond. If it navigated, open the application form and try again.');
+    if (answer.error) throw new Error(answer.error);
+    if (type === 'INSPECT') {
+      report(`Detected ${answer.fields.length} visible controls.\n${answer.fields.map(x => `• ${x.kind}: ${x.label}`).join('\n')}`);
+    } else {
+      report(`Filled: ${answer.filled}\nAlready filled / unchanged: ${answer.unchanged}\nUnmatched or unsupported: ${answer.skipped}\n\n${answer.details.join('\n')}\n\nReview everything before submitting.`);
+    }
+  } catch (e) {
+    report(`Cannot ${type === 'INSPECT' ? 'inspect' : 'fill'} this tab: ${e.message}\nOpen a normal job application page and try again.`);
+  } finally {
+    fillButton.disabled = inspectButton.disabled = false;
+  }
+}
+fillButton.addEventListener('click', () => run('FILL'));
+inspectButton.addEventListener('click', () => run('INSPECT'));

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Job Scout — Resume Form Filler",
+  "version": "0.1.0",
+  "description": "Fill recognizable job application fields in your existing signed-in tab using your locally stored verified profile. Never submits applications.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "Fill application fields",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html"
+}

@@ -1,0 +1,69 @@
+{
+  "contact": {
+    "first_name": "Harshaa",
+    "last_name": "Rajarajan",
+    "email": "harshaa.rajarajan@gmail.com",
+    "phone": "(470) 430-8282",
+    "city": "",
+    "linkedin": "https://www.linkedin.com/in/harshaa-rajarajan",
+    "website": "https://harshaarajarajan.com"
+  },
+  "experience": [
+    {
+      "company": "Small Satellite Research Laboratory at the University of Georgia",
+      "title": "Hardware Engineer",
+      "start_date": "2026-01-01",
+      "end_date": "",
+      "current": true,
+      "description": "Designed and tested BoBa, a low-cost battery management and energy storage system for the MEMESat-1 CubeSat, integrating battery management, thermal regulation, and spacecraft power interfaces. Developed hardware for a 2S-2P Li-ion battery system, including battery protection, pre-flight inhibit circuitry, and power-management subsystems. Performed hardware validation and protection testing through charge-cycle, overcharge, and over-discharge testing to verify battery-system performance and safety."
+    },
+    {
+      "company": "UGA Motorsports at the University of Georgia",
+      "title": "Hardware Design Engineer",
+      "start_date": "2025-09-01",
+      "end_date": "",
+      "current": true,
+      "description": "Designed and developed PCBs for brake and accelerator pedal encoder systems on a Formula SAE electric vehicle, including sensor interfaces and integration with the vehicle electrical architecture. Developed and debugged embedded automotive hardware with emphasis on signal integrity, reliability, and system-level integration. Applied PCB design, circuit analysis, and embedded systems principles to prototype and validate vehicle hardware."
+    },
+    {
+      "company": "Best Delegate",
+      "title": "Diplomacy Fellow",
+      "start_date": "2026-06-01",
+      "end_date": "2026-08-01",
+      "current": false,
+      "description": "Selected as a Diplomacy Fellow to teach and mentor students in Model United Nations, diplomacy, public speaking, negotiation, and research. Delivered interactive curricula and simulations while providing individualized feedback to develop students’ communication, leadership, and diplomatic skills."
+    },
+    {
+      "company": "Self Employed",
+      "title": "Public Speaking and Communications Tutor",
+      "start_date": "2025-05-01",
+      "end_date": "",
+      "current": true,
+      "description": "Designed and delivered individualized public speaking curricula for students ages 13–18, resulting in measurable improvements in confidence, clarity, and audience engagement. Coached students in speech structure, vocal delivery, body language, and impromptu speaking using mock speeches and performance feedback."
+    },
+    {
+      "company": "Kennesaw State University",
+      "title": "Undergraduate Researcher",
+      "start_date": "2024-09-01",
+      "end_date": "2025-05-01",
+      "current": false,
+      "description": "Conducted interdisciplinary research on hydration efficacy using smart water bottles, integrating embedded systems and biochemical analysis. Optimized low-cost electronic hydration measurement tools to maximize hydration, validating results through comprehensive blood, hormones, and urine analysis."
+    },
+    {
+      "company": "North South Foundation",
+      "title": "Brand Ambassador",
+      "start_date": "2023-09-01",
+      "end_date": "",
+      "current": true,
+      "description": "Driving student/parent engagement and increasing enrollment through targeted social media marketing, community outreach, and strategic initiatives. Achieved 62% increased engagement overall. Professional Panelist for Public Speaking Webinars with 500+ registrations across the country."
+    },
+    {
+      "company": "Kennesaw State University Southern Polytechnic College of Engineering and Engineering Technology",
+      "title": "Dean's Leadership Board Advisor",
+      "start_date": "2025-01-15",
+      "end_date": "",
+      "current": true,
+      "description": "Nominated by Dean of Southern Polytechnic College of Engineering and Engineering Technology. 1 of 6 Actively advising college leadership on academic initiatives, student engagement, and policy improvements to enhance the student experience across all engineering disciplines."
+    }
+  ]
+}

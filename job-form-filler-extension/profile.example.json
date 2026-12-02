@@ -1,0 +1,21 @@
+{
+  "contact": {
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "phone": "",
+    "city": "",
+    "linkedin": "",
+    "website": ""
+  },
+  "experience": [
+    {
+      "company": "Example University",
+      "title": "Undergraduate Researcher",
+      "start_date": "2024-09-01",
+      "end_date": "2025-05-01",
+      "current": false,
+      "description": "Built a test fixture for lab sensors. Documented calibration measurements for the research team."
+    }
+  ]
+}

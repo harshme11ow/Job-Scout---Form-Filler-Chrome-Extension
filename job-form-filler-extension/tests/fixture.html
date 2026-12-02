@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Example Work Experience form</title>
+<style>body{font-family:sans-serif;margin:30px}label{display:block;margin:12px 0 6px}input,select{display:block;padding:7px;width:260px}section{border:1px solid #ccc;margin:20px 0;padding:20px}</style>
+<form id="application">
+<section id="contact"><label for="first">First Name</label><input id="first"/><label for="mail">Email Address</label><input id="mail"/></section>
+<section id="work-1">
+<label for="company-1">Company</label><input id="company-1" value="Example University" />
+<label for="title-1">Position Title</label><input id="title-1" value="Undergraduate Researcher"/>
+<label for="current-1">Is current position?</label><select id="current-1"><option>Yes</option><option selected>No</option></select>
+<label for="start-1">Start Date</label><input id="start-1" placeholder="mm/dd/yy" value="09/01/24"/>
+<label for="end-1">End Date</label><input id="end-1" placeholder="mm/dd/yy" />
+<label for="description-1">Work Experience Details</label><textarea id="description-1"></textarea>
+</section>
+<section id="work-2">
+<label for="company-2">Company</label><input id="company-2" />
+<label for="title-2">Position Title</label><input id="title-2" />
+<label for="current-2">Is current position?</label><select id="current-2"><option>No</option><option>Yes</option></select>
+<label for="start-2">Start Date</label><input id="start-2" type="date" />
+<label for="end-2">End Date</label><input id="end-2" type="date" />
+<label for="description-2">Description</label><textarea id="description-2"></textarea>
+</section>
+<section id="projects"><label for="project-description">Description</label><textarea id="project-description"></textarea></section>
+<button id="submit" type="submit">Submit Application</button>
+</form>
+<script>window.submits=0;window.changes=[];document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();window.submits++});document.addEventListener('change',e=>window.changes.push(e.target.id));</script>
+</html>
